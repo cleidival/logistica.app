@@ -1,0 +1,18 @@
+# Ativa o mecanismo de reescrita
+RewriteEngine On
+
+# Define o diretório base (raiz)
+RewriteBase /
+
+# 1 - Mantém o cabeçalho Authorization (importante para APIs)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# 2 - Se o arquivo ou diretório físico existir, não reescreve
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# 3 - Redireciona todas as outras requisições para index.php
+# Exemplo: /usuarios/1 → index.php?path=usuarios/1
+RewriteRule ^(.*)$ index.php?path=$1 [L,QSA]
+

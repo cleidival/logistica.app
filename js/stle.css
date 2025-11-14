@@ -1,0 +1,6 @@
+/* styles.css */
+body { font-family: Arial, sans-serif; max-width:600px; margin:40px auto; padding:0 10px; }
+input { padding:8px; width:100%; box-sizing:border-box; margin:6px 0 12px; }
+button { padding:10px 16px; cursor:pointer; }
+.errors { background:#fdecea; padding:10px; border:1px solid #f5c6cb; }
+.success { background:#e6ffed; padding:10px; border:1px solid #b7f0c6; }

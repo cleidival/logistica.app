@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>20 Cards Responsivos - Bootstrap</title>
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Pequenos ajustes visuais */
+    body { padding: 2rem; background:#f8f9fa; }
+    .card-img-top { object-fit: cover; height: 160px; }
+    .card-title { font-size: 1rem; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header class="d-flex align-items-center justify-content-between mb-4">
+      <h1 class="h4 m-0">Galeria de Produtos</h1>
+      <div>
+        <input id="search" class="form-control form-control-sm" placeholder="Pesquisar (filtra pelo título)" style="min-width: 220px;">
+      </div>
+    </header>
+
+    <!-- Grid de cards -->
+    <div id="cardsRow" class="row g-3">
+      <!-- Cards serão inseridos aqui via JS -->
+    </div>
+
+    <!-- Exemplo de paginação (opcional) -->
+    <nav class="mt-4" aria-label="Navegação dos cards">
+      <ul class="pagination pagination-sm justify-content-center" id="pager"></ul>
+    </nav>
+  </div>
+
+  <!-- Bootstrap + Popper JS (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // --- Configurações ---
+    const TOTAL_CARDS = 20;
+    const CARDS_PER_PAGE = 12; // ajuste para paginação (opcional)
+    let currentPage = 1;
+
+    // Gerar dados de exemplo
+    const items = Array.from({length: TOTAL_CARDS}, (_, i) => ({
+      id: i + 1,
+      title: `Produto ${i + 1}`,
+      subtitle: `Categoria ${Math.ceil((i+1)/4)}`,
+      description: 'Descrição curta do produto. Texto de exemplo para demonstrar layout.',
+      img: `https://picsum.photos/seed/prod-${i+1}/400/300`
+    }));
+
+    // Função para criar o HTML do card (Bootstrap)
+    function createCard(item) {
+      const col = document.createElement('div');
+      // Responsividade: 1 col por linha em xs, 2 cols em sm, 3 em md, 4 em lg
+      col.className = 'col-12 col-sm-6 col-md-4 col-lg-3';
+      col.innerHTML = `
+        <div class="card h-100 shadow-sm">
+          <img src="${item.img}" class="card-img-top" alt="${item.title}">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">${item.title}</h5>
+            <small class="text-muted mb-2">${item.subtitle}</small>
+            <p class="card-text flex-grow-1">${item.description}</p>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <button class="btn btn-sm btn-primary" data-id="${item.id}">Ver</button>
+              <small class="text-success">R$ ${(10 + item.id).toFixed(2)}</small>
+            </div>
+          </div>
+        </div>
+      `;
+      return col;
+    }
+
+    // Renderiza página (com paginação simples)
+    function renderCards(page = 1, filter = '') {
+      const row = document.getElementById('cardsRow');
+      row.innerHTML = '';
+
+      // Filtrar por título
+      const filtered = items.filter(i => i.title.toLowerCase().includes(filter.toLowerCase()));
+
+      // Paginação
+      const start = (page - 1) * CARDS_PER_PAGE;
+      const pageItems = filtered.slice(start, start + CARDS_PER_PAGE);
+
+      // Se CARDS_PER_PAGE >= TOTAL_CARDS, toda a lista é exibida sem efeito de paginação
+      pageItems.forEach(it => row.appendChild(createCard(it)));
+
+      renderPager(Math.ceil(filtered.length / CARDS_PER_PAGE), page);
+    }
+
+    // Cria paginação
+    function renderPager(totalPages, page) {
+      const pager = document.getElementById('pager');
+      pager.innerHTML = '';
+      if (totalPages <= 1) return;
+
+      const createPageItem = (p, txt = null, disabled = false, active = false) => {
+        const li = document.createElement('li');
+        li.className = 'page-item' + (disabled ? ' disabled' : '') + (active ? ' active' : '');
+        li.innerHTML = `<a class="page-link" href="#" data-page="${p}">${txt ?? p}</a>`;
+        return li;
+      };
+
+      // Prev
+      pager.appendChild(createPageItem(page - 1, '‹', page <= 1, false));
+      // Páginas (limitar a um range)
+      const start = Math.max(1, page - 2);
+      const end = Math.min(totalPages, page + 2);
+      for (let p = start; p <= end; p++) pager.appendChild(createPageItem(p, null, false, p === page));
+      // Next
+      pager.appendChild(createPageItem(page + 1, '›', page >= totalPages, false));
+
+      // Delegação de clique
+      pager.querySelectorAll('a.page-link').forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const p = Number(a.dataset.page);
+          if (!isNaN(p)) {
+            currentPage = Math.max(1, Math.min(totalPages, p));
+            renderCards(currentPage, document.getElementById('search').value.trim());
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }
+        });
+      });
+    }
+
+    // Inicializa
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCards(currentPage);
+
+      // Filtrar ao digitar
+      document.getElementById('search').addEventListener('input', (e) => {
+        currentPage = 1;
+        renderCards(currentPage, e.target.value.trim());
+      });
+
+      // Exemplo: captura clique no botão "Ver" usando delegação
+      document.getElementById('cardsRow').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-id]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const item = items.find(it => String(it.id) === String(id));
+        if (item) {
+          // Apenas exemplo: mostrar um alert (substitua por modal se preferir)
+          alert(`${item.title}\n\n${item.description}`);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
